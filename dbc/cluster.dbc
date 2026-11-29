@@ -1,0 +1,85 @@
+VERSION "1.0"
+
+
+NS_ :
+	CM_
+	BA_DEF_
+	BA_
+	VAL_
+	BA_DEF_DEF_
+
+BS_:
+
+BU_: ECM TCM ABS BCM IPC
+
+
+BO_ 192 ENGINE_1: 8 ECM
+ SG_ EngineSpeed : 0|16@1+ (0.25,0) [0|16383.75] "rpm" IPC
+ SG_ ThrottlePosition : 16|8@1+ (0.4,0) [0|100] "%" IPC
+ SG_ EngineRunning : 24|1@1+ (1,0) [0|1] "" IPC
+ SG_ Engine1Counter : 60|4@1+ (1,0) [0|15] "" IPC
+
+BO_ 352 ABS_1: 8 ABS
+ SG_ VehicleSpeed : 7|16@0+ (0.01,0) [0|655.35] "km/h" IPC
+ SG_ AbsFault : 16|1@1+ (1,0) [0|1] "" IPC
+ SG_ EscActive : 17|1@1+ (1,0) [0|1] "" IPC
+ SG_ EscOff : 18|1@1+ (1,0) [0|1] "" IPC
+ SG_ LongAcceleration : 24|16@1- (0.001,0) [-32.768|32.767] "m/s2" IPC
+ SG_ Abs1Counter : 60|4@1+ (1,0) [0|15] "" IPC
+
+BO_ 416 TCM_1: 8 TCM
+ SG_ GearLever : 0|3@1+ (1,0) [0|7] "" IPC
+ SG_ GearActual : 4|4@1+ (1,0) [0|15] "" IPC
+ SG_ TransOilTemp : 8|8@1+ (1,-40) [-40|215] "degC" IPC
+
+BO_ 704 ENGINE_2: 8 ECM
+ SG_ CoolantTemp : 0|8@1+ (1,-40) [-40|215] "degC" IPC
+ SG_ OilPressure : 8|8@1+ (0.04,0) [0|10.2] "bar" IPC
+ SG_ FuelLevel : 16|8@1+ (0.4,0) [0|100] "%" IPC
+ SG_ BatteryVoltage : 24|8@1+ (0.1,0) [0|25.5] "V" IPC
+ SG_ CheckEngine : 32|1@1+ (1,0) [0|1] "" IPC
+ SG_ OilPressureLow : 33|1@1+ (1,0) [0|1] "" IPC
+ SG_ CoolantOverheat : 34|1@1+ (1,0) [0|1] "" IPC
+ SG_ ChargingFault : 35|1@1+ (1,0) [0|1] "" IPC
+
+BO_ 928 BODY_1: 8 BCM
+ SG_ TurnLeft : 0|1@1+ (1,0) [0|1] "" IPC
+ SG_ TurnRight : 1|1@1+ (1,0) [0|1] "" IPC
+ SG_ HighBeam : 2|1@1+ (1,0) [0|1] "" IPC
+ SG_ LowBeam : 3|1@1+ (1,0) [0|1] "" IPC
+ SG_ ParkingBrake : 4|1@1+ (1,0) [0|1] "" IPC
+ SG_ SeatbeltUnfastened : 5|1@1+ (1,0) [0|1] "" IPC
+ SG_ DoorOpen : 6|1@1+ (1,0) [0|1] "" IPC
+ SG_ OutsideTemp : 8|8@1+ (0.5,-40) [-40|87.5] "degC" IPC
+ SG_ Odometer : 23|24@0+ (0.1,0) [0|1677721.5] "km" IPC
+
+BO_ 1776 DIAG_DTC: 8 ECM
+ SG_ DtcCount : 0|4@1+ (1,0) [0|15] "" IPC
+ SG_ DtcIndex : 4|4@1+ (1,0) [0|15] "" IPC
+ SG_ DtcCode : 15|16@0+ (1,0) [0|65535] "" IPC
+ SG_ DtcStatus : 24|2@1+ (1,0) [0|3] "" IPC
+
+
+
+CM_ BO_ 192 "Engine speed and accelerator pedal.";
+CM_ BO_ 352 "Vehicle speed from the ABS/ESC unit. Speed is big-endian (Motorola).";
+CM_ BO_ 416 "Selector lever position and engaged gear.";
+CM_ BO_ 704 "Slow engine data and engine related warnings.";
+CM_ BO_ 928 "Body controller: lamps, doors, belts, outside temperature, odometer.";
+CM_ BO_ 1776 "Stored trouble codes, one per frame. DtcCount = 0 means the fault memory is empty.";
+CM_ SG_ 192 Engine1Counter "Alive counter, increments every frame.";
+CM_ SG_ 352 Abs1Counter "Alive counter, increments every frame.";
+CM_ SG_ 416 GearActual "Engaged gear in D/S. 0 while shifting or in P/R/N.";
+CM_ SG_ 1776 DtcCode "SAE J2012 two-byte DTC: bits 15-14 system (P/C/B/U), then four hex digits.";
+
+BA_DEF_ BO_  "GenMsgCycleTime" INT 0 10000;
+BA_DEF_DEF_  "GenMsgCycleTime" 0;
+BA_ "GenMsgCycleTime" BO_ 192 20;
+BA_ "GenMsgCycleTime" BO_ 352 20;
+BA_ "GenMsgCycleTime" BO_ 416 50;
+BA_ "GenMsgCycleTime" BO_ 704 100;
+BA_ "GenMsgCycleTime" BO_ 928 100;
+BA_ "GenMsgCycleTime" BO_ 1776 200;
+
+VAL_ 416 GearLever 0 "P" 1 "R" 2 "N" 3 "D" 4 "S" ;
+VAL_ 1776 DtcStatus 0 "None" 1 "Pending" 2 "Active" 3 "Stored" ;

@@ -1,0 +1,12 @@
+build/
+build-*/
+CMakeLists.txt.user
+compile_commands.json
+.cache/
+
+__pycache__/
+*.pyc
+.venv/
+
+.vscode/
+.idea/
